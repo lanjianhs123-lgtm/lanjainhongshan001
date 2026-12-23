@@ -1,0 +1,41 @@
+# Local runtime configs & secrets
+data/config.json
+data/prompt-rules.md
+data/roles/*.md
+!data/roles/*.example.md
+data/diary/
+data/state/
+data/kv-cache/
+data/logs/
+data/memory-engine/
+data/writer-sessions/
+data/edge-app-profile/
+
+# Local LLM binaries, models & custom launch scripts
+writer/start_local_llm.bat
+models/
+*.gguf
+*.bin
+*.safetensors
+
+# Custom user-generated icons & media
+app/icons/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# Optional third-party binaries & dependencies
+onebot/
+ffmpeg/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.tmp
+.DS_Store
+Thumbs.db

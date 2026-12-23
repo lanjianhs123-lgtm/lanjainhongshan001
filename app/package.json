@@ -1,0 +1,13 @@
+{
+  "name": "dual-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DualStudio 双栖创作台 — 融合本地 llama.cpp 长文写作台与云端/本地聊天机器人网关（OneBot v11 + 艾宾浩斯遗忘曲线长期记忆）",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

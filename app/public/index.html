@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DualStudio · 双栖创作台</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" id="faviconIco" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" id="faviconPng" type="image/png" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('dualstudio-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+        var forceSplash = location.search.indexOf('splash=1') !== -1;
+        var noSplash = location.search.indexOf('nosplash=1') !== -1;
+        if (noSplash || (!forceSplash && sessionStorage.getItem('dualstudio-splashed') === '1')) {
+          document.documentElement.classList.add('skip-splash');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- 品牌启动欢迎动画（首开顺滑入场，刷新不打断，零白屏闪烁） -->
+  <div class="launch-splash" id="launchSplash" aria-hidden="true">
+    <div class="splash-stage">
+      <div class="splash-copy">
+        <div class="splash-brand-row">
+          <img src="/icon.png" alt="" class="splash-icon" width="44" height="44">
+          <span class="splash-brand-tag">DualStudio · 双栖创作台</span>
+        </div>
+        <div class="splash-title">Welcome</div>
+        <div class="splash-sub">DeepSeek 云端直连 · 本地模型 按需启停</div>
+        <div class="splash-rail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="18">
+          <div class="splash-bar" id="splashBar"></div>
+        </div>
+        <div class="splash-status" id="splashStatus">正在连接双栖工作台…</div>
+      </div>
+      <div class="splash-mascot-stage">
+        <img src="/splash-emblem.svg" alt="" class="splash-mascot" width="188" height="188">
+        <div class="splash-shadow"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell" id="appShell">
+    <!-- 左侧导航 -->
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand">
+        <button class="brand-mark" id="btnBrandIconEdit" type="button" title="点击自定义应用图标">
+          <img src="/icon.png" id="brandAvatarImg" alt="DualStudio 图标" class="brand-avatar" width="40" height="40">
+        </button>
+        <div class="brand-copy">
+          <div class="brand-name">DualStudio</div>
+          <div class="brand-sub" id="sidebarRoleName">双栖创作台</div>
+        </div>
+      </div>
+
+      <div class="ws-switcher" id="wsSwitcher" role="tablist" aria-label="功能模块切换">
+        <button class="ws-btn" data-ws="mojian" role="tab" aria-selected="false" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+          <span>长文写作</span>
+        </button>
+        <button class="ws-btn active" data-ws="qq" role="tab" aria-selected="true" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>聊天助手</span>
+        </button>
+      </div>
+
+      <nav class="nav" role="tablist" aria-orientation="vertical">
+        <button class="nav-item hidden" data-group="mojian" data-tab="mojian-write" role="tab" aria-selected="false" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          <span>写作工作台</span>
+        </button>
+        <button class="nav-item hidden" data-group="mojian" data-tab="mojian-templates" role="tab" aria-selected="false" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>前置词与模板</span>
+          <span class="nav-badge" id="navMjModCount">--</span>
+        </button>
+
+        <button class="nav-item active" data-group="qq" data-tab="overview" role="tab" aria-selected="true" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>总览与试聊</span>
+        </button>
+        <button class="nav-item" data-group="qq" data-tab="prompts" role="tab" aria-selected="false" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+          <span>背景与前置词</span>
+        </button>
+        <button class="nav-item" data-group="qq" data-tab="voice" role="tab" aria-selected="false" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>语音与主动</span>
+        </button>
+
+        <!-- 同类功能归组小抽屉：记忆、轮转与日记 -->
+        <div class="nav-drawer open" id="navArchiveDrawer" data-group="qq">
+          <button class="nav-drawer-head" id="btnNavArchiveToggle" type="button" aria-expanded="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>记忆与记录</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-drawer-body">
+            <div class="nav-drawer-inner">
+              <button class="nav-item sub" data-group="qq" data-tab="memories" role="tab" aria-selected="false" type="button">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                <span>每日记忆</span>
+                <span class="nav-badge" id="navMemCount">--</span>
+              </button>
+              <button class="nav-item sub" data-group="qq" data-tab="rotation" role="tab" aria-selected="false" type="button">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>每日轮转</span>
+              </button>
+              <button class="nav-item sub" data-group="qq" data-tab="diary" role="tab" aria-selected="false" type="button">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>对话与日记</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="nav-item" data-group="all" data-tab="icon" role="tab" aria-selected="false" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9.5" r="1.5"/><path d="M21 15.5l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19.5"/></svg>
+          <span>图标定制</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <!-- DeepSeek 云端控制小抽屉（模型 / 思考四档 / 识图 / 余额） -->
+        <div class="model-drawer" id="dsDrawer">
+          <button class="model-drawer-head" id="btnDsDrawerToggle" type="button" aria-expanded="false">
+            <span class="md-head-left">
+              <i class="md-dot ok" id="dsDot"></i>
+              <span class="md-title">DeepSeek</span>
+            </span>
+            <span class="md-head-right">
+              <span class="md-ram" id="dsHeadChip">Flash</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </button>
+
+          <div class="model-drawer-body" id="dsDrawerBody">
+            <div class="model-drawer-inner">
+              <div class="model-mode-seg two-col" id="dsDrwModelSeg" role="group" aria-label="DeepSeek 模型">
+                <button class="mm-btn active" data-ds-model="deepseek-flash" type="button" aria-pressed="true">Flash</button>
+                <button class="mm-btn" data-ds-model="deepseek-v4-pro" type="button" aria-pressed="false">V4 Pro</button>
+              </div>
+
+              <div class="md-field-row">
+                <span class="md-label">思考</span>
+                <div class="model-mode-seg four-col" id="dsDrwEffortSeg" role="group" aria-label="DeepSeek 思考档位">
+                  <button class="mm-btn active" data-effort="none" type="button" aria-pressed="true">关</button>
+                  <button class="mm-btn" data-effort="low" type="button" aria-pressed="false">低</button>
+                  <button class="mm-btn" data-effort="high" type="button" aria-pressed="false">高</button>
+                  <button class="mm-btn" data-effort="max" type="button" aria-pressed="false">极深</button>
+                </div>
+              </div>
+
+              <div class="md-foot-ops">
+                <label class="md-check">
+                  <input type="checkbox" id="chkDsVision" checked>
+                  <span>识图</span>
+                </label>
+                <button class="md-link-btn num" id="btnDrwDsBal" type="button" title="点击查询实时余额">今日 ¥0.00</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 本地模型控制小抽屉（关模型 / 写作 / QQ） -->
+        <div class="model-drawer open" id="modelDrawer">
+          <button class="model-drawer-head" id="btnModelDrawerToggle" type="button" aria-expanded="true">
+            <span class="md-head-left">
+              <i class="md-dot" id="mdDot"></i>
+              <span class="md-title">本地模型</span>
+            </span>
+            <span class="md-head-right">
+              <span class="md-ram num" id="mdRamChip">0 GB</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </button>
+
+          <div class="model-drawer-body" id="modelDrawerBody">
+            <div class="model-drawer-inner">
+              <div class="md-mem-line num">
+                <span id="drwActText">已关闭</span>
+                <span>剩余 <strong id="drwRamFree">-- GB</strong></span>
+              </div>
+
+              <div class="model-mode-seg" id="modelModeSeg" role="group" aria-label="本地模型 运行模式">
+                <button class="mm-btn active" data-mode="off" type="button" aria-pressed="true">关模型</button>
+                <button class="mm-btn" data-mode="writing" type="button" aria-pressed="false">写作</button>
+                <button class="mm-btn" data-mode="qq_local" type="button" aria-pressed="false">QQ</button>
+              </div>
+
+              <div class="md-act-track hidden" id="drwActTrack">
+                <div class="md-act-fill" id="drwActFill"></div>
+              </div>
+
+              <label class="md-check">
+                <input type="checkbox" id="chkAutoUnload35b" checked>
+                <span>关窗关闭本地模型</span>
+              </label>
+
+              <div class="md-foot-ops">
+                <button class="md-link-btn" id="btnTogglePause" type="button">
+                  <span class="pause-dot" id="pauseDot"></span>
+                  <span id="pauseText">QQ 回复中</span>
+                </button>
+                <button class="md-link-btn danger" id="btnFullShutdown" type="button">彻底退出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot-row">
+          <button class="ghost-btn" id="btnTheme" type="button" aria-label="切换明暗主题">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span id="themeLabel">夜间模式</span>
+          </button>
+          <span class="conn-hint" id="sseState">实时连接</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <div class="main" id="mainArea">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">总览与试聊</h1>
+          <div class="health-strip" id="qqHealthStrip" aria-label="服务状态">
+            <span class="chip" id="chipQQ"><i class="dot"></i>QQ</span>
+            <span class="chip" id="chipSnow"><i class="dot"></i>OneBot</span>
+            <button class="chip chip-btn" id="chipLlm" type="button"><i class="dot"></i><span id="chipLlmLabel">DS Flash</span></button>
+            <button class="chip chip-btn" id="chipLocal35b" type="button"><i class="dot"></i><span id="chipLocal35bLabel">本地已关闭</span></button>
+          </div>
+          <div class="health-strip hidden" id="mojianHealthStrip" aria-label="写作状态">
+            <button class="chip chip-btn" id="chipMj35b" type="button"><i class="dot"></i><span id="chipMj35bLabel">本地已关闭</span></button>
+            <button class="chip chip-btn" id="chipMjQQ" type="button"><i class="dot"></i><span id="chipMjQQLabel">QQ DeepSeek</span></button>
+          </div>
+        </div>
+
+        <div class="topbar-center" id="qqTopbarCenter">
+          <div class="ctx-meta">
+            <span>上下文</span>
+            <strong class="num" id="topCtxText">0 / 131,072 (0%)</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="topCtxBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="topbar-actions" id="qqTopbarActions">
+          <button class="btn secondary" id="btnTopWarmup" type="button">预热缓存</button>
+          <button class="btn primary" id="btnTopRotate" type="button">立即轮转</button>
+        </div>
+
+        <div class="topbar-actions hidden" id="mojianTopbarActions">
+          <button class="btn primary sm hidden" id="btnMojianLaunch35b" type="button">启动本地模型</button>
+          <button class="btn secondary sm" id="btnGoMojianTemplates" type="button">前置词与模板</button>
+          <button class="btn primary sm hidden" id="btnBackToMojianWrite" type="button">回到写作台</button>
+          <a class="btn subtle sm" href="/s" target="_blank" rel="noopener">新窗打开</a>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- 1. 总览与试聊 -->
+        <section class="panel active" id="panel-overview">
+          <div class="split-overview">
+            <div class="col-left">
+              <!-- 模型状态 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>模型状态</h2>
+                  <div class="inline-actions">
+                    <div class="provider-seg" id="llmProviderSeg" role="group" aria-label="切换对话模型">
+                      <button type="button" class="seg-btn active" data-llm-provider="local" aria-pressed="true">本地模型</button>
+                      <button type="button" class="seg-btn" data-llm-provider="deepseek" aria-pressed="false">DeepSeek</button>
+                    </div>
+                    <button class="btn subtle sm" id="btnLaunchLlm" type="button">启动本地模型</button>
+                    <button class="btn subtle sm" id="btnReconnectSnow" type="button">重连 OneBot</button>
+                  </div>
+                </div>
+                <div class="feedback-banner warn hidden" id="dsSetupHint" role="status">
+                  请先在下方填写 DeepSeek API Key。
+                </div>
+                <div class="metric-list">
+                  <div class="metric-row">
+                    <span class="metric-k">状态</span>
+                    <span class="metric-v" id="ovLlmState">检测中…</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-k">模型</span>
+                    <span class="metric-v mono truncate" id="ovModelName">--</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-k" id="ovLoadTimeLabel">运行</span>
+                    <span class="metric-v num" id="ovLoadTime">--</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-k">缓存预热</span>
+                    <span class="metric-v num" id="ovWarmup">--</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-k">最近推理</span>
+                    <span class="metric-v num" id="ovPerf">--</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-k">上下文</span>
+                    <span class="metric-v num" id="ovCtxDetail">--</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DeepSeek 费用 -->
+              <div class="section-block hidden" id="dsBillingBlock">
+                <div class="section-head">
+                  <h2>DeepSeek 费用</h2>
+                  <div class="inline-actions">
+                    <span class="chip" id="dsTierChip"><i class="dot"></i><span id="dsTierLabel">空闲时段</span></span>
+                    <button class="btn subtle sm" id="btnRefreshDsBalance" type="button">查余额</button>
+                    <button class="btn subtle sm" id="btnResetDsBilling" type="button">清零</button>
+                  </div>
+                </div>
+
+                <div class="billing-strip">
+                  <div class="billing-cell">
+                    <span class="billing-k">账户余额</span>
+                    <strong class="billing-v num" id="dsBalanceVal">--</strong>
+                    <span class="billing-sub num" id="dsBalanceSub">点击查余额</span>
+                  </div>
+                  <div class="billing-cell">
+                    <span class="billing-k">今日消费</span>
+                    <strong class="billing-v num" id="dsTodayCost">¥0.0000</strong>
+                    <span class="billing-sub num" id="dsTodayCalls">0 次</span>
+                  </div>
+                  <div class="billing-cell">
+                    <span class="billing-k">本月消费</span>
+                    <strong class="billing-v num" id="dsMonthCost">¥0.0000</strong>
+                    <span class="billing-sub num" id="dsMonthCalls">0 次</span>
+                  </div>
+                  <div class="billing-cell">
+                    <span class="billing-k">累计消费</span>
+                    <strong class="billing-v num" id="dsTotalCost">¥0.0000</strong>
+                    <span class="billing-sub num" id="dsTotalCalls">0 次 · 命中 0%</span>
+                  </div>
+                </div>
+
+                <div class="billing-tokens num" id="dsTokenLine">
+                  <span>命中 <strong id="dsTokHit">0</strong> tok</span>
+                  <span>未命中 <strong id="dsTokMiss">0</strong> tok</span>
+                  <span>输出 <strong id="dsTokOut">0</strong> tok</span>
+                </div>
+
+                <details class="disclosure-box" id="dsBillingDetails">
+                  <summary>费率与调用明细</summary>
+                  <div class="disclosure-body">
+                    <div class="billing-rate-note num" id="dsRateNote"></div>
+                    <div class="billing-recent" id="dsRecentList">
+                      <div class="muted-note">暂无记录</div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- 连接配置 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>连接配置</h2>
+                  <button class="btn subtle sm" id="btnSaveConn" type="button">保存</button>
+                </div>
+                <div class="form-grid two-col" id="localConnFields">
+                  <label class="field">
+                    <span>本地地址</span>
+                    <input type="text" id="cfgLlmUrl" placeholder="http://127.0.0.1:8082">
+                  </label>
+                  <label class="field">
+                    <span>访问令牌</span>
+                    <input type="password" id="cfgLlmKey" placeholder="留空不变">
+                  </label>
+                </div>
+                <div class="form-grid two-col hidden" id="dsConnFields">
+                  <label class="field span-2">
+                    <span>API Key</span>
+                    <input type="password" id="cfgDsKey" placeholder="sk-...">
+                  </label>
+                  <label class="field">
+                    <span>模型</span>
+                    <select id="cfgDsModel">
+                      <option value="deepseek-flash">deepseek-flash</option>
+                      <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Base URL</span>
+                    <input type="text" id="cfgDsBaseUrl" placeholder="https://api.deepseek.com">
+                  </label>
+                  <label class="field">
+                    <span>思考档位</span>
+                    <select id="cfgDsThinking">
+                      <option value="none">关闭</option>
+                      <option value="low">低</option>
+                      <option value="high">高</option>
+                      <option value="max">极深</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>上下文上限</span>
+                    <input type="number" id="cfgDsCtxLimit" min="16384" max="1000000" step="16384">
+                  </label>
+                </div>
+                <div class="form-grid two-col" style="margin-top:12px">
+                  <label class="field">
+                    <span>OneBot WS</span>
+                    <input type="text" id="cfgWsUrl" placeholder="ws://127.0.0.1:3003">
+                  </label>
+                  <label class="field">
+                    <span>OneBot HTTP</span>
+                    <input type="text" id="cfgHttpUrl" placeholder="http://127.0.0.1:3002">
+                  </label>
+                </div>
+                <div class="summary-strip" id="ovTodaySummary">
+                  <span>轮转：<strong id="ovRotated">--</strong></span>
+                  <span>记忆：<strong class="num" id="ovMemTotal">--</strong> 条</span>
+                  <span>主动：<strong class="num" id="ovProactive">--</strong></span>
+                </div>
+              </div>
+
+              <!-- 最近日志 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>运行动态</h2>
+                  <span class="muted-note" id="ovQqLogin">QQ 未登录</span>
+                </div>
+                <div class="log-box" id="ovLogs"></div>
+              </div>
+            </div>
+
+            <!-- 右侧：网页试聊沙盒（支持贴图测 DeepSeek 识图） -->
+            <div class="col-right">
+              <div class="sandbox-box">
+                <div class="sandbox-head">
+                  <div>
+                    <h2>试聊</h2>
+                    <p class="muted-note" id="sandboxSub">仅测试，不发 QQ（支持 Ctrl+V 贴图）</p>
+                  </div>
+                  <button class="btn subtle sm" id="btnResetSandbox" type="button">清空</button>
+                </div>
+                <div class="sandbox-stream" id="sandboxStream">
+                  <div class="empty-hint">发送消息或贴图测试回复</div>
+                </div>
+                <div class="sandbox-img-bar hidden" id="sandboxImgBar"></div>
+                <div class="sandbox-meta" id="sandboxMeta"></div>
+                <form class="sandbox-input" id="sandboxForm">
+                  <input type="file" id="sandboxImgFile" accept="image/*" hidden>
+                  <button class="btn subtle sm" id="btnSandboxImg" type="button" title="附带图片测试识图" aria-label="附带图片">
+                    <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  </button>
+                  <input type="text" id="sandboxInput" placeholder="输入消息或粘贴图片…" autocomplete="off" data-ms-editor="false">
+                  <button class="btn primary" id="btnSendSandbox" type="submit">发送</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 背景与前置词 -->
+        <section class="panel" id="panel-prompts">
+          <div class="split-two">
+            <div class="section-block editor-block">
+              <div class="section-head">
+                <h2>角色背景</h2>
+                <div class="inline-actions">
+                  <select id="roleSelect" class="select-sm" aria-label="选择角色卡"></select>
+                  <select id="roleBackupSelect" class="select-sm" aria-label="恢复历史备份">
+                    <option value="">备份…</option>
+                  </select>
+                  <button class="btn primary sm" id="btnSaveRole" type="button">保存</button>
+                </div>
+              </div>
+              <div class="editor-meta">
+                <span id="roleStats" class="num">0 字 · 约 0 tok</span>
+              </div>
+              <textarea class="code-editor" id="roleEditor" spellcheck="false" data-ms-editor="false"></textarea>
+            </div>
+
+            <div class="section-block editor-block">
+              <div class="section-head">
+                <h2>前置词</h2>
+                <div class="inline-actions">
+                  <select id="rulesBackupSelect" class="select-sm" aria-label="恢复前置词备份">
+                    <option value="">备份…</option>
+                  </select>
+                  <button class="btn primary sm" id="btnSaveRules" type="button">保存</button>
+                </div>
+              </div>
+              <div class="editor-meta">
+                <span id="rulesStats" class="num">0 字 · 约 0 tok</span>
+              </div>
+              <textarea class="code-editor" id="rulesEditor" spellcheck="false" data-ms-editor="false"></textarea>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2>采样参数</h2>
+              <button class="btn primary sm" id="btnSaveSampler" type="button">保存</button>
+            </div>
+            <div class="form-grid four-col">
+              <label class="field">
+                <span>本地思考</span>
+                <select id="cfgThinking">
+                  <option value="false">关闭</option>
+                  <option value="true">短思考</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>温度</span>
+                <input type="number" step="0.02" min="0.2" max="1.2" id="cfgTemp">
+              </label>
+              <label class="field">
+                <span>DRY 防复读</span>
+                <input type="number" step="0.05" min="0" max="1.5" id="cfgDry">
+              </label>
+              <label class="field">
+                <span>单轮最大输出 token（推荐 260）</span>
+                <input type="number" step="20" min="80" max="800" id="cfgMaxTok">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 每日记忆 -->
+        <section class="panel" id="panel-memories">
+          <div class="section-block">
+            <div class="section-head">
+              <h2>今日已注入的核心记忆（艾宾浩斯遗忘曲线）</h2>
+              <div class="inline-actions">
+                <button class="btn subtle sm" id="btnSyncDiary" type="button">从日记同步记忆</button>
+                <button class="btn primary sm" id="btnOpenAddMem" type="button">新增一条记忆</button>
+              </div>
+            </div>
+            <div class="summary-strip" id="memStatsStrip">
+              <span>总计：<strong class="num" id="msTotal">0</strong></span>
+              <span>清晰活跃：<strong class="num" id="msActive">0</strong></span>
+              <span>逐渐淡化：<strong class="num" id="msFading">0</strong></span>
+              <span>深层休眠：<strong class="num" id="msDormant">0</strong></span>
+            </div>
+            <div class="daily-mem-list" id="dailyMemList"></div>
+          </div>
+
+          <!-- 内联新增表单（默认折叠，非模态弹窗） -->
+          <div class="section-block hidden" id="addMemBox">
+            <div class="section-head">
+              <h2>新增长期记忆</h2>
+              <button class="btn subtle sm" id="btnCancelAddMem" type="button">收起</button>
+            </div>
+            <div class="form-grid three-col">
+              <label class="field span-2">
+                <span>记忆内容（例如：用户计划周末去徒步或偏好某种风格）</span>
+                <input type="text" id="newMemText" placeholder="输入简短清晰的一句话…">
+              </label>
+              <label class="field">
+                <span>分类与重要度</span>
+                <div class="inline-pair">
+                  <select id="newMemKind">
+                    <option value="约定">约定</option>
+                    <option value="喜好">喜好</option>
+                    <option value="对话">对话</option>
+                    <option value="习惯">习惯</option>
+                  </select>
+                  <select id="newMemHeat">
+                    <option value="3">高重要度 (3)</option>
+                    <option value="2" selected>常规 (2)</option>
+                    <option value="1">轻量 (1)</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+            <div class="form-foot">
+              <button class="btn primary sm" id="btnSubmitAddMem" type="button">写入记忆库</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2>记忆库浏览与编辑</h2>
+              <div class="filter-bar">
+                <input type="search" id="memSearch" placeholder="搜索记忆关键词…">
+                <select id="memKindFilter">
+                  <option value="">全部分类</option>
+                  <option value="对话">对话</option>
+                  <option value="约定">约定</option>
+                  <option value="喜好">喜好</option>
+                  <option value="习惯">习惯</option>
+                </select>
+                <select id="memSort">
+                  <option value="retention">按遗忘保留度</option>
+                  <option value="newest">按最新时间</option>
+                  <option value="heat">按重要度</option>
+                  <option value="boosts">按复习次数</option>
+                </select>
+              </div>
+            </div>
+            <div class="mem-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:76px">分类</th>
+                    <th>记忆内容</th>
+                    <th style="width:128px">遗忘保留度</th>
+                    <th style="width:88px">复习/热度</th>
+                    <th style="width:104px">记录日期</th>
+                    <th style="width:108px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="memTableBody"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="memPager"></div>
+          </div>
+        </section>
+
+        <!-- 4. 每日轮转 -->
+        <section class="panel" id="panel-rotation">
+          <div class="split-two">
+            <div class="section-block">
+              <div class="section-head">
+                <h2>每日轮转与防爆仓规则</h2>
+                <button class="btn primary sm" id="btnSaveRotation" type="button">保存规则</button>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>新的一天自动轮转</span>
+                  <select id="cfgDailyRotate">
+                    <option value="true">开启（跨天发第一条消息时自动换新）</option>
+                    <option value="false">关闭（仅手动轮转）</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>轮转后自动后台预热 KV 缓存</span>
+                  <select id="cfgAutoWarmup">
+                    <option value="true">开启（推荐，首句秒回）</option>
+                    <option value="false">关闭</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>每日开局静态召回记忆条数</span>
+                  <input type="number" min="4" max="20" id="cfgDailyMemLimit">
+                </label>
+                <label class="field">
+                  <span>每轮动态关键词召回条数</span>
+                  <input type="number" min="0" max="6" id="cfgDynMemLimit">
+                </label>
+                <label class="field">
+                  <span>附带前几天日记衔接（0 表示不附带）</span>
+                  <input type="number" min="0" max="5" id="cfgDiaryDays">
+                </label>
+                <label class="field">
+                  <span>对话进度超限自动兜底轮转（%）</span>
+                  <input type="number" min="65" max="95" id="cfgOverflowPct">
+                </label>
+              </div>
+              <div class="action-bar">
+                <button class="btn primary" id="btnRotateNow" type="button">立即同步日记并轮转今日会话</button>
+                <button class="btn secondary" id="btnWarmupNow" type="button">仅重新预热当前缓存</button>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2>轮转状态与历史记录</h2>
+                <span class="muted-note" id="rotTodayBadge">--</span>
+              </div>
+              <div class="rot-history" id="rotHistoryList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 语音与主动 -->
+        <section class="panel" id="panel-voice">
+          <div class="voice-studio-grid">
+            <!-- 左列：音色块装载、音色库与语音参数 -->
+            <div class="voice-col">
+              <!-- 当前生效音色 & 快速试听 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>当前音色与快速试听</h2>
+                  <div class="inline-actions">
+                    <div class="provider-seg" id="voiceProviderSeg" role="group" aria-label="切换语音引擎">
+                      <button type="button" class="seg-btn active" data-provider="minimax" aria-pressed="true">MiniMax 海螺</button>
+                      <button type="button" class="seg-btn" data-provider="bailian" aria-pressed="false">阿里云百炼</button>
+                    </div>
+                    <label class="switch-chip" title="关闭后仅发送文字，不调用云端合成语音">
+                      <input type="checkbox" id="cfgVoiceEnabled">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                      <span id="voiceEnabledLabel">语音已开启</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="active-voice-banner">
+                  <div class="active-voice-main">
+                    <div class="active-voice-name-row">
+                      <strong id="activeVoiceName">未装载音色</strong>
+                      <span class="chip ok" id="activeVoiceModelBadge"><i class="dot"></i><span id="activeVoiceModel">speech-2.8-hd</span></span>
+                    </div>
+                    <div class="active-voice-id mono" id="activeVoiceId">--</div>
+                  </div>
+                  <div class="active-voice-tempo num" id="activeVoiceTempoBadge">1.00x</div>
+                </div>
+
+                <div class="feedback-banner warn hidden" id="voiceSetupHint" role="status"></div>
+
+                <div class="voice-tester">
+                  <input type="text" id="voiceTestText" value="你好，这是自定义音色试听示例。" placeholder="输入短句试听">
+                  <button class="btn primary" id="btnTestVoice" type="button">合成并试听</button>
+                </div>
+                <audio id="voiceAudio" controls class="audio-player hidden"></audio>
+              </div>
+
+              <!-- 拖放语音块 · 装载全新音色 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>拖入语音块 · 装载全新音色</h2>
+                  <span class="muted-note">自动转码 24kHz 单声道 WAV · 支持多段拼接</span>
+                </div>
+
+                <div class="voice-dropzone" id="voiceDropzone" tabindex="0" role="button" aria-label="拖入语音块或点击选择音频文件">
+                  <input type="file" id="voiceFileInput" class="sr-only" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.webm,.amr" multiple>
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3v12"/>
+                      <polyline points="7 8 12 3 17 8"/>
+                      <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>
+                    </svg>
+                  </div>
+                  <div class="dropzone-title">把语音块拖到这里，即可装载全新音色</div>
+                  <div class="dropzone-sub" id="dropzoneSubText">支持 WAV / MP3 / M4A / OGG / FLAC / WEBM，MiniMax 建议 10 秒–3 分钟清晰人声（自动降噪，支持多段合并）</div>
+                  <div class="dropzone-actions">
+                    <button class="btn secondary sm" id="btnBrowseVoice" type="button">选择语音文件</button>
+                    <button class="btn subtle sm" id="btnRecordClip" type="button">
+                      <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                      <span id="recordBtnText">麦克风录一段</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 已放入的语音块队列 & 装载配置 -->
+                <div class="staged-panel hidden" id="stagedClipsWrap">
+                  <div class="staged-head">
+                    <span class="staged-summary num" id="stagedSummary">已放入 0 个语音块</span>
+                    <button class="ghost-btn" id="btnClearClips" type="button">清空队列</button>
+                  </div>
+
+                  <div class="staged-list" id="stagedClipsList"></div>
+
+                  <div class="enroll-steps" id="enrollSteps" aria-label="装载进度">
+                    <span class="step-pill" data-step="1">1. ffmpeg 规范转码</span>
+                    <span class="step-arrow" aria-hidden="true">→</span>
+                    <span class="step-pill" data-step="2" id="enrollStep2Label">2. MiniMax 声音复刻并激活</span>
+                    <span class="step-arrow" aria-hidden="true">→</span>
+                    <span class="step-pill" data-step="3">3. 装载并切换音色</span>
+                  </div>
+
+                  <div class="form-grid two-col" id="enrollMetaGrid">
+                    <label class="field">
+                      <span>新音色名称</span>
+                      <input type="text" id="enrollVoiceName" placeholder="例如：默认音色 / 温柔旁白版" maxlength="24">
+                    </label>
+                    <label class="field" id="enrollVoiceInstField">
+                      <span>该音色专属风格指令（仅百炼）</span>
+                      <input type="text" id="enrollVoiceInst" placeholder="留空则沿用当前语音指令">
+                    </label>
+                  </div>
+
+                  <div class="enroll-foot">
+                    <label class="check-inline">
+                      <input type="checkbox" id="enrollAutoActivate" checked>
+                      <span>装载成功后立即切换为当前音色</span>
+                    </label>
+                    <button class="btn primary" id="btnEnrollVoice" type="button">解析语音块并装载新音色</button>
+                  </div>
+                </div>
+
+                <div class="feedback-banner hidden" id="enrollFeedback" role="status"></div>
+              </div>
+
+              <!-- 我的音色库 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>我的音色库</h2>
+                  <div class="inline-actions">
+                    <button class="btn subtle sm" id="btnSyncCloudVoices" type="button">同步 MiniMax 云端</button>
+                    <button class="btn subtle sm" id="btnToggleImportVoice" type="button">导入 / 预置音色</button>
+                  </div>
+                </div>
+
+                <div class="import-box hidden" id="importVoiceBox">
+                  <div class="preset-quick-row" id="minimaxPresetRow">
+                    <span class="muted-note">官方预置快速试听（0 克隆费）：</span>
+                    <button class="btn subtle sm act-quick-preset" type="button" data-voice-id="female-shaonv" data-voice-name="MiniMax 少女音色">少女音色 (female-shaonv)</button>
+                    <button class="btn subtle sm act-quick-preset" type="button" data-voice-id="female-tianmei" data-voice-name="MiniMax 甜美音色">甜美音色 (female-tianmei)</button>
+                  </div>
+                  <div class="form-grid two-col">
+                    <label class="field">
+                      <span>音色名称</span>
+                      <input type="text" id="importVoiceName" placeholder="例如：温柔晚安音">
+                    </label>
+                    <label class="field">
+                      <span id="importVoiceIdLabel">MiniMax Voice ID</span>
+                      <input type="text" id="importVoiceId" placeholder="如 voice_xxx 或官方音色 ID">
+                    </label>
+                  </div>
+                  <div class="form-foot">
+                    <button class="btn subtle sm" id="btnCancelImportVoice" type="button">收起</button>
+                    <button class="btn primary sm" id="btnConfirmImportVoice" type="button">加入音色库</button>
+                  </div>
+                </div>
+
+                <div class="voice-profile-list" id="voiceProfileList"></div>
+              </div>
+
+              <!-- 语音参数、触发词与接口设置 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>语音调校与触发词</h2>
+                  <button class="btn primary sm" id="btnSaveVoice" type="button">保存语音设置</button>
+                </div>
+
+                <!-- MiniMax 原生参数调校 -->
+                <div class="form-grid two-col" id="minimaxTuningFields">
+                  <label class="field">
+                    <span class="field-head-row">
+                      <span>原生语速（speed）</span>
+                      <strong class="num" id="cfgMinimaxSpeedReadout">1.00x</strong>
+                    </span>
+                    <div class="range-row">
+                      <input type="range" id="cfgMinimaxSpeedRange" min="0.5" max="1.8" step="0.05" value="1">
+                      <input type="number" id="cfgMinimaxSpeed" class="num-mini" step="0.05" min="0.5" max="2">
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span class="field-head-row">
+                      <span>原生音高（pitch · 想要偏清脆/幼态可调 +1～+3）</span>
+                      <strong class="num" id="cfgMinimaxPitchReadout">0</strong>
+                    </span>
+                    <div class="range-row">
+                      <input type="range" id="cfgMinimaxPitchRange" min="-12" max="12" step="1" value="0">
+                      <input type="number" id="cfgMinimaxPitch" class="num-mini" step="1" min="-12" max="12">
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span>情绪风格（emotion）</span>
+                    <select id="cfgMinimaxEmotion">
+                      <option value="">自动识别语气（推荐 · 最自然）</option>
+                      <option value="happy">开心活泼 (happy)</option>
+                      <option value="calm">平静温柔 (calm)</option>
+                      <option value="sad">委屈软弱 (sad)</option>
+                      <option value="surprised">惊喜雀跃 (surprised)</option>
+                      <option value="angry">生气撒娇 (angry)</option>
+                    </select>
+                  </label>
+                  <div class="field">
+                    <span>声音复刻预处理</span>
+                    <div class="inline-checks">
+                      <label class="check-inline">
+                        <input type="checkbox" id="cfgMinimaxNoise" checked>
+                        <span>复刻前自动降噪</span>
+                      </label>
+                      <label class="check-inline">
+                        <input type="checkbox" id="cfgMinimaxNorm" checked>
+                        <span>音量自动均衡</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 百炼参数调校（切换至百炼时显示） -->
+                <div class="form-grid two-col hidden" id="bailianTuningFields">
+                  <label class="field">
+                    <span class="field-head-row">
+                      <span>语速倍率（ffmpeg atempo）</span>
+                      <strong class="num" id="cfgVoiceTempoReadout">1.00x</strong>
+                    </span>
+                    <div class="range-row">
+                      <input type="range" id="cfgVoiceTempoRange" min="0.75" max="1.55" step="0.05" value="1">
+                      <input type="number" id="cfgVoiceTempo" class="num-mini" step="0.05" min="0.7" max="1.6">
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span>百炼声音风格指令（Instruction）</span>
+                    <input type="text" id="cfgVoiceInstruction" placeholder="如：语速放慢一点，语气软一点。">
+                  </label>
+                </div>
+
+                <!-- 通用语音策略 -->
+                <div class="form-grid two-col" style="margin-top:12px">
+                  <label class="field">
+                    <span>单条语音最大字数（超长自动截断）</span>
+                    <input type="number" min="20" max="180" step="5" id="cfgVoiceMaxChars">
+                  </label>
+                  <div class="field span-2">
+                    <span>语音触发关键词（收到含以下关键词的消息时附带语音回复）</span>
+                    <div class="tag-editor" id="voiceKeywordEditor">
+                      <div class="tag-list" id="voiceKeywordTags"></div>
+                      <div class="tag-input-row">
+                        <input type="text" id="voiceKeywordInput" placeholder="输入新关键词回车添加，例如：撒娇、唱歌…">
+                        <button class="btn subtle sm" id="btnAddKeyword" type="button">添加</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- MiniMax 接口与密钥 -->
+                <details class="disclosure-box" id="minimaxApiDetails">
+                  <summary>MiniMax 海螺接口与密钥设置（填写 API Key 或切换模型）</summary>
+                  <div class="form-grid two-col disclosure-body">
+                    <label class="field span-2">
+                      <span>MiniMax API Key（海螺开放平台 platform.minimaxi.com 获取，留空保持不变）</span>
+                      <input type="password" id="cfgMinimaxKey" placeholder="填写 MiniMax API Key">
+                    </label>
+                    <label class="field">
+                      <span>目标合成模型</span>
+                      <select id="cfgMinimaxModel">
+                        <option value="speech-2.8-hd">speech-2.8-hd（推荐 · 真人感与一致性最强）</option>
+                        <option value="speech-2.8-turbo">speech-2.8-turbo（极速低延迟）</option>
+                        <option value="speech-2.6-hd">speech-2.6-hd（经典高保真）</option>
+                        <option value="speech-2.6-turbo">speech-2.6-turbo（经典极速）</option>
+                        <option value="speech-02-hd">speech-02-hd</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>接入地址（Base URL）</span>
+                      <input type="text" id="cfgMinimaxBaseUrl" placeholder="https://api.minimaxi.com">
+                    </label>
+                    <label class="field span-2">
+                      <span>GroupId（可选，新版 API Key 通常留空即可）</span>
+                      <input type="text" id="cfgMinimaxGroupId" placeholder="留空自动使用 Bearer API Key 鉴权">
+                    </label>
+                  </div>
+                </details>
+
+                <!-- 阿里云百炼接口与密钥 -->
+                <details class="disclosure-box hidden" id="bailianApiDetails">
+                  <summary>百炼接口与密钥设置（更换 API Key 或模型时展开）</summary>
+                  <div class="form-grid two-col disclosure-body">
+                    <label class="field">
+                      <span>百炼接入地址（Base URL）</span>
+                      <input type="text" id="cfgBailianBaseUrl" placeholder="https://ws-xxxx.cn-beijing.maas.aliyuncs.com">
+                    </label>
+                    <label class="field">
+                      <span>目标合成模型</span>
+                      <input type="text" id="cfgBailianModel" placeholder="qwen-audio-3.1-tts-flash">
+                    </label>
+                    <label class="field span-2">
+                      <span>百炼 API Key（留空保持已保存密钥不变）</span>
+                      <input type="password" id="cfgBailianKey" placeholder="留空则继续使用已保存的密钥">
+                    </label>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- 右列：主动搭话实时仪与策略 -->
+            <div class="proactive-col">
+              <!-- 主动搭话实时状态与演练 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>主动搭话实时状态</h2>
+                  <span class="chip" id="proactiveReadyChip"><i class="dot"></i><span id="proactiveReadyText">检测中…</span></span>
+                </div>
+
+                <div class="quiet-timeline-wrap">
+                  <div class="quiet-timeline-head">
+                    <span>24 小时活跃 / 免打扰时段</span>
+                    <span class="muted-note num" id="quietRangeLabel">免打扰 01:00 – 08:00</span>
+                  </div>
+                  <div class="quiet-timeline" id="quietTimeline" aria-label="24小时主动搭话时段分布"></div>
+                  <div class="quiet-ticks num" aria-hidden="true">
+                    <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+                  </div>
+                </div>
+
+                <div class="summary-strip">
+                  <span>今日已主动：<strong class="num" id="prStatCount">0 / 5</strong></span>
+                  <span>已静默：<strong class="num" id="prStatIdle">0 分钟</strong></span>
+                  <span>下次巡检：<strong class="num" id="prStatNext">--</strong></span>
+                </div>
+
+                <div class="proactive-actions">
+                  <button class="btn secondary sm" id="btnPreviewProactive" type="button">预览主动搭话（不发 QQ）</button>
+                  <button class="btn subtle sm" id="btnTriggerProactive" type="button">立即发一条到 QQ</button>
+                </div>
+
+                <div class="proactive-preview hidden" id="proactivePreviewBox"></div>
+              </div>
+
+              <!-- 主动策略与防抖白名单 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>主动策略与来信节奏</h2>
+                  <button class="btn primary sm" id="btnSaveProactive" type="button">保存策略</button>
+                </div>
+
+                <div class="form-grid two-col">
+                  <label class="field">
+                    <span>主动搭话开关</span>
+                    <select id="cfgProactiveEnabled">
+                      <option value="true">开启（安静后偶尔主动发消息）</option>
+                      <option value="false">关闭</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>本地模型忙碌时自动让路</span>
+                    <select id="cfgSkipBusy">
+                      <option value="true">开启（优先保护长文写作）</option>
+                      <option value="false">关闭</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>每日主动上限（次）</span>
+                    <input type="number" min="0" max="20" id="cfgProactiveCap">
+                  </label>
+                  <label class="field">
+                    <span>静默多久才可能主动（分钟）</span>
+                    <input type="number" min="10" max="240" id="cfgProactiveIdle">
+                  </label>
+                  <label class="field">
+                    <span>巡检最短间隔（分钟）</span>
+                    <input type="number" min="5" max="180" id="cfgCheckMin">
+                  </label>
+                  <label class="field">
+                    <span>巡检最长间隔（分钟）</span>
+                    <input type="number" min="10" max="360" id="cfgCheckMax">
+                  </label>
+                  <label class="field span-2">
+                    <span class="field-head-row">
+                      <span>单次巡检触发概率</span>
+                      <strong class="num" id="cfgProactiveProbReadout">35%</strong>
+                    </span>
+                    <div class="range-row">
+                      <input type="range" id="cfgProactiveProbRange" min="0.05" max="1" step="0.05" value="0.35">
+                      <input type="number" id="cfgProactiveProb" class="num-mini" step="0.05" min="0.05" max="1">
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span>夜间免打扰开始（小时 0–23）</span>
+                    <input type="number" min="0" max="23" id="cfgQuietStart">
+                  </label>
+                  <label class="field">
+                    <span>夜间免打扰结束（小时 0–23）</span>
+                    <input type="number" min="0" max="23" id="cfgQuietEnd">
+                  </label>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <div class="form-grid two-col">
+                  <label class="field">
+                    <span>来信合并防抖（毫秒，默认 5000）</span>
+                    <input type="number" step="500" min="1000" max="30000" id="cfgDebounceMs">
+                  </label>
+                  <label class="field">
+                    <span>白名单 QQ 号（逗号分隔）</span>
+                    <input type="text" id="cfgAllowPrivate">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 对话与日记 -->
+        <section class="panel" id="panel-diary">
+          <div class="split-diary">
+            <div class="section-block">
+              <div class="section-head">
+                <h2>今日实时对话流</h2>
+                <span class="muted-note" id="liveTurnCount">0 轮</span>
+              </div>
+              <div class="chat-feed" id="liveChatFeed"></div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2>历史聊天日记</h2>
+                <select id="diaryDaySelect" class="select-sm" aria-label="选择日记日期"></select>
+              </div>
+              <div class="diary-feed" id="diaryFeed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. 图标定制 -->
+        <section class="panel" id="panel-icon">
+          <div class="icon-studio-grid">
+            <!-- 左列：交互式方形圆角画布与多场景预览 -->
+            <div class="section-block icon-stage-block">
+              <div class="section-head">
+                <h2>实时构图画布</h2>
+                <label class="switch-chip" title="在编辑框左下角叠一个桌面快捷方式箭头，方便观察是否挡脸">
+                  <input type="checkbox" id="iconShowArrowGuide" checked>
+                  <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                  <span>显示桌面箭头参考</span>
+                </label>
+              </div>
+
+              <div class="icon-canvas-shell">
+                <div class="icon-canvas-frame" id="iconCanvasFrame">
+                  <canvas id="iconEditorCanvas" width="512" height="512" aria-label="交互式图标编辑画布"></canvas>
+                </div>
+                <p class="muted-note icon-stage-tip">按住画布可自由拖动人脸位置，滚动鼠标滚轮可缩放大小占比</p>
+              </div>
+
+              <div class="icon-stage-actions">
+                <button class="btn secondary sm" id="btnIconCenter" type="button">人脸正中复位</button>
+                <button class="btn subtle sm" id="btnIconUpload" type="button">更换其他图片</button>
+                <button class="btn subtle sm" id="btnIconResetSource" type="button">恢复默认角色图</button>
+                <input type="file" id="iconFileInput" class="sr-only" accept="image/png,image/jpeg,image/webp">
+              </div>
+
+              <div class="icon-preview-strip" aria-label="多场景实际尺寸预览">
+                <div class="preview-slot desktop-slot">
+                  <div class="desktop-tile">
+                    <div class="desktop-icon-wrap">
+                      <canvas id="iconPrevDesktop" width="64" height="64"></canvas>
+                      <span class="shortcut-badge" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5L11.5 4.5"/><path d="M6 4.5h5.5V10"/></svg>
+                      </span>
+                    </div>
+                    <span class="desktop-label">DualStudio</span>
+                  </div>
+                  <span class="preview-caption">桌面快捷方式</span>
+                </div>
+
+                <div class="preview-slot taskbar-slot">
+                  <div class="taskbar-tile">
+                    <canvas id="iconPrevTaskbar" width="32" height="32"></canvas>
+                  </div>
+                  <span class="preview-caption">任务栏 32px</span>
+                </div>
+
+                <div class="preview-slot app-slot">
+                  <div class="app-tile">
+                    <canvas id="iconPrevSidebar" width="40" height="40"></canvas>
+                    <div class="app-tile-text">
+                      <strong>DualStudio</strong>
+                      <span>控制台头像</span>
+                    </div>
+                  </div>
+                  <span class="preview-caption">控制台侧边栏</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右列：缩放、位置、圆角、底色控制 -->
+            <div class="section-block icon-ctrl-block">
+              <div class="section-head">
+                <h2>占比、圆角与底色微调</h2>
+                <button class="btn primary sm" id="btnApplyIcon" type="button">保存并应用到桌面</button>
+              </div>
+
+              <div class="icon-ctrl-group">
+                <label class="field">
+                  <span class="field-head-row">
+                    <span>画面缩放占比</span>
+                    <strong class="num" id="iconScaleReadout">106%</strong>
+                  </span>
+                  <div class="range-row">
+                    <input type="range" id="iconScaleRange" min="50" max="220" step="1" value="106">
+                    <button class="btn subtle sm" id="btnResetScale" type="button">106%</button>
+                  </div>
+                </label>
+
+                <label class="field">
+                  <span class="field-head-row">
+                    <span>左右偏移（X）</span>
+                    <strong class="num" id="iconOffXReadout">0 px</strong>
+                  </span>
+                  <div class="range-row">
+                    <input type="range" id="iconOffXRange" min="-220" max="220" step="1" value="0">
+                    <button class="btn subtle sm" id="btnResetX" type="button">居中</button>
+                  </div>
+                </label>
+
+                <label class="field">
+                  <span class="field-head-row">
+                    <span>上下偏移（Y）</span>
+                    <strong class="num" id="iconOffYReadout">0 px</strong>
+                  </span>
+                  <div class="range-row">
+                    <input type="range" id="iconOffYRange" min="-220" max="220" step="1" value="0">
+                    <button class="btn subtle sm" id="btnResetY" type="button">居中</button>
+                  </div>
+                </label>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="icon-ctrl-group">
+                <label class="field">
+                  <span class="field-head-row">
+                    <span>四角圆角弧度</span>
+                    <strong class="num" id="iconRadiusReadout">18%（小圆角方框）</strong>
+                  </span>
+                  <input type="range" id="iconRadiusRange" min="0" max="50" step="1" value="18">
+                </label>
+
+                <div class="preset-row" id="iconShapePresets" aria-label="快捷外框形态">
+                  <button class="preset-pill" data-radius="0" type="button">直角方框</button>
+                  <button class="preset-pill active" data-radius="18" type="button">小圆角方框</button>
+                  <button class="preset-pill" data-radius="28" type="button">大圆角方框</button>
+                  <button class="preset-pill" data-radius="50" type="button">圆形徽章</button>
+                </div>
+
+                <label class="field">
+                  <span class="field-head-row">
+                    <span>外圈安全边距</span>
+                    <strong class="num" id="iconPadReadout">4%</strong>
+                  </span>
+                  <input type="range" id="iconPadRange" min="0" max="12" step="1" value="4">
+                </label>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="icon-ctrl-group">
+                <div class="field">
+                  <span>方框背景底色</span>
+                  <div class="swatch-row" id="iconBgSwatches">
+                    <button class="swatch-btn active" data-color="#CAE4FF" style="--sw:#CAE4FF" title="晴空浅蓝" type="button"></button>
+                    <button class="swatch-btn" data-color="#F6F2EB" style="--sw:#F6F2EB" title="温润宣纸" type="button"></button>
+                    <button class="swatch-btn" data-color="#FCE7D6" style="--sw:#FCE7D6" title="柔雾杏桃" type="button"></button>
+                    <button class="swatch-btn" data-color="#D8EFE5" style="--sw:#D8EFE5" title="浅青薄荷" type="button"></button>
+                    <button class="swatch-btn" data-color="#FFFFFF" style="--sw:#FFFFFF" title="云朵纯白" type="button"></button>
+                    <button class="swatch-btn" data-color="#1E2A3A" style="--sw:#1E2A3A" title="静谧夜蓝" type="button"></button>
+                    <button class="swatch-btn swatch-trans" data-color="transparent" title="透明背景" type="button">透明</button>
+                    <label class="color-picker-chip" title="自定义任意颜色">
+                      <input type="color" id="iconBgPicker" value="#CAE4FF">
+                      <span>自选</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="icon-checks">
+                  <label class="check-inline">
+                    <input type="checkbox" id="iconRemoveWhiteBg" checked>
+                    <span>自动去除原图纯白背景</span>
+                  </label>
+                  <label class="check-inline">
+                    <input type="checkbox" id="iconBgGradient" checked>
+                    <span>柔和中心高光渐变</span>
+                  </label>
+                  <label class="check-inline">
+                    <input type="checkbox" id="iconShadow" checked>
+                    <span>人物轻微立体投影</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="feedback-banner hidden" id="iconApplyFeedback" role="status"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. 长文写作工作台 -->
+        <section class="panel panel-embed" id="panel-mojian-write">
+          <div class="mojian-state-banner hidden" id="mojianStateBanner" role="status" aria-live="polite">
+            <div class="msb-main">
+              <span class="msb-dot" id="msbDot"></span>
+              <span class="msb-text num" id="msbText">本地模型 已关闭</span>
+            </div>
+            <div class="msb-actions">
+              <button class="btn primary sm hidden" id="btnMsbStart35b" type="button">启动写作</button>
+            </div>
+            <div class="msb-track hidden" id="msbTrack">
+              <div class="msb-fill" id="msbFill"></div>
+            </div>
+          </div>
+          <div class="mojian-frame-wrap">
+            <div class="mojian-loading" id="mojianLoadingHint">正在连接写作台…</div>
+            <iframe class="mojian-frame" id="mojianFrame" title="长文写作工作台"></iframe>
+          </div>
+        </section>
+
+        <!-- 9. 前置词与模板 -->
+        <section class="panel" id="panel-mojian-templates">
+          <div class="mj-studio-bar">
+            <span class="muted-note num" id="mjStudioCounts">-- 分区 · -- 模板</span>
+            <button class="btn subtle sm" id="btnRefreshMjStudio" type="button">刷新</button>
+          </div>
+
+          <div class="split-two">
+            <div class="col-left">
+              <!-- 总前置词 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>总前置词</h2>
+                  <div class="inline-actions">
+                    <label class="check-inline">
+                      <input type="checkbox" id="mjUseGlobal" checked>
+                      <span>启用</span>
+                    </label>
+                    <button class="btn primary sm" id="btnSaveMjGlobal" type="button">保存</button>
+                  </div>
+                </div>
+                <div class="editor-meta">
+                  <span class="muted-note num" id="mjGlobalStats">0 字 · 约 0 tok</span>
+                </div>
+                <textarea class="mj-textarea" id="mjGlobalPrompt" rows="6" data-ms-editor="false"></textarea>
+              </div>
+
+              <!-- 作品分区 -->
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>作品分区</h2>
+                  <div class="inline-actions">
+                    <button class="btn subtle sm" id="btnNewMjZone" type="button">新建</button>
+                  </div>
+                </div>
+
+                <div class="mj-new-zone-row hidden" id="mjNewZoneRow">
+                  <input type="text" id="mjNewZoneInput" placeholder="分区名称">
+                  <button class="btn primary sm" id="btnConfirmNewMjZone" type="button">创建</button>
+                  <button class="btn subtle sm" id="btnCancelNewMjZone" type="button">取消</button>
+                </div>
+
+                <div class="mj-zone-tabs" id="mjZoneTabs" role="tablist" aria-label="作品分区列表"></div>
+
+                <div class="form-grid two-col" style="margin-top:14px">
+                  <label class="field">
+                    <span>名称</span>
+                    <input type="text" id="mjZoneName">
+                  </label>
+                  <label class="field">
+                    <span>备注</span>
+                    <input type="text" id="mjZoneDesc">
+                  </label>
+                </div>
+
+                <div class="field" style="margin-top:12px">
+                  <div class="editor-meta" style="margin-bottom:2px">
+                    <span>分区前置词</span>
+                    <span class="muted-note num" id="mjZonePromptStats">0 字 · 约 0 tok</span>
+                  </div>
+                  <textarea class="mj-textarea" id="mjZonePrompt" rows="7" data-ms-editor="false"></textarea>
+                </div>
+
+                <div class="field" style="margin-top:14px">
+                  <span>挂载模块</span>
+                  <div class="mj-mod-checks" id="mjZoneModChecks"></div>
+                </div>
+
+                <div class="mj-zone-foot">
+                  <button class="btn danger sm" id="btnDeleteMjZone" type="button">删除分区</button>
+                  <div class="inline-actions">
+                    <button class="btn secondary sm" id="btnWarmupMjZone" type="button">预热前置词</button>
+                    <button class="btn primary sm" id="btnSaveMjZone" type="button">保存</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右栏：模板库 -->
+            <div class="section-block">
+              <div class="section-head">
+                <h2>模板库</h2>
+                <button class="btn primary sm" id="btnNewMjMod" type="button">新建</button>
+              </div>
+
+              <div class="mj-cat-filter" id="mjModCatFilter" role="tablist" aria-label="分类筛选">
+                <button class="mj-cat-btn active" data-cat="" type="button">全部</button>
+                <button class="mj-cat-btn" data-cat="题材" type="button">题材</button>
+                <button class="mj-cat-btn" data-cat="节奏" type="button">节奏</button>
+                <button class="mj-cat-btn" data-cat="视角" type="button">视角</button>
+                <button class="mj-cat-btn" data-cat="文风" type="button">文风</button>
+                <button class="mj-cat-btn" data-cat="自定义" type="button">自定义</button>
+              </div>
+
+              <div class="mj-mod-editor hidden" id="mjModEditor">
+                <input type="hidden" id="mjModEditId" value="">
+                <div class="form-grid two-col">
+                  <label class="field">
+                    <span>名称</span>
+                    <input type="text" id="mjModName">
+                  </label>
+                  <label class="field">
+                    <span>分类</span>
+                    <select id="mjModCat">
+                      <option value="题材">题材</option>
+                      <option value="节奏">节奏</option>
+                      <option value="视角">视角</option>
+                      <option value="文风">文风</option>
+                      <option value="自定义">自定义</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field" style="margin-top:10px">
+                  <span>正文</span>
+                  <textarea class="mj-textarea" id="mjModContent" rows="5" data-ms-editor="false"></textarea>
+                </label>
+                <div class="mj-editor-actions">
+                  <button class="btn subtle sm" id="btnCancelMjMod" type="button">取消</button>
+                  <button class="btn primary sm" id="btnSaveMjMod" type="button">保存</button>
+                </div>
+              </div>
+
+              <div class="mj-mod-list" id="mjModList">
+                <div class="muted-note">加载中…</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

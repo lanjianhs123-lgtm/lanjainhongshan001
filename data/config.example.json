@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "server": {
+    "host": "127.0.0.1",
+    "port": 3100
+  },
+  "llm": {
+    "baseUrl": "http://127.0.0.1:8082",
+    "apiKey": "",
+    "model": "local",
+    "ctxLimit": 32768,
+    "maxTokens": 420,
+    "enableThinking": false,
+    "temperature": 0.74,
+    "topP": 0.92,
+    "minP": 0.06,
+    "repeatPenalty": 1.0,
+    "repeatLastN": 0,
+    "presencePenalty": 0.06,
+    "dryMultiplier": 0.85,
+    "dryBase": 1.75,
+    "dryAllowedLength": 3,
+    "dryPenaltyLastN": 2048,
+    "drySequenceBreakers": [
+      "\n",
+      "\"",
+      "“",
+      "”"
+    ],
+    "startScript": "",
+    "autoWarmupOnRotate": true,
+    "provider": "deepseek",
+    "deepseek": {
+      "apiKey": "",
+      "baseUrl": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "ctxLimit": 131072,
+      "maxTokens": 420,
+      "enableThinking": false,
+      "reasoningEffort": "none",
+      "visionEnabled": true,
+      "temperature": 0.74
+    }
+  },
+  "qq": {
+    "wsUrl": "ws://127.0.0.1:3003",
+    "httpUrl": "http://127.0.0.1:3002",
+    "accessToken": "",
+    "ownerQQ": 0,
+    "allowPrivate": [],
+    "qqExePath": "",
+    "debounceMs": 5000,
+    "burstMinMs": 2000,
+    "burstMaxMs": 3000,
+    "longGapProbability": 0.2,
+    "longGapMinMs": 4500,
+    "longGapMaxMs": 7500,
+    "maxBubbles": 6
+  },
+  "role": {
+    "activeRole": "default"
+  },
+  "memory": {
+    "dailyRecallLimit": 12,
+    "dailyRecallQuery": "偏好 约定 习惯 计划",
+    "dynamicRecallEnabled": true,
+    "dynamicRecallLimit": 3,
+    "recentDiaryDays": 2,
+    "recentDiaryMaxChars": 1600,
+    "autoSyncIntervalMinutes": 60
+  },
+  "rotation": {
+    "dailyEnabled": true,
+    "triggerMode": "first_message",
+    "autoContextThresholdPct": 85,
+    "keepRecentMessagesOnOverflow": 6
+  },
+  "proactive": {
+    "enabled": false,
+    "idleMinMinutes": 45,
+    "checkMinMinutes": 30,
+    "checkMaxMinutes": 60,
+    "probability": 0.35,
+    "dailyCap": 5,
+    "quietStartHour": 1,
+    "quietEndHour": 8,
+    "skipWhenLlmBusy": true
+  },
+  "voice": {
+    "enabled": false,
+    "provider": "minimax",
+    "maxChars": 60,
+    "tempoFactor": 1.0,
+    "ffmpegPath": "",
+    "triggerKeywords": [
+      "语音",
+      "念给",
+      "听听",
+      "声音"
+    ],
+    "minimax": {
+      "apiKey": "",
+      "groupId": "",
+      "baseUrl": "https://api.minimaxi.com",
+      "model": "speech-2.8-hd",
+      "voice": "",
+      "speed": 1.0,
+      "pitch": 0,
+      "vol": 1.0,
+      "emotion": "",
+      "languageBoost": "Chinese",
+      "needNoiseReduction": true,
+      "needVolumeNormalization": true,
+      "sampleRate": 32000,
+      "format": "wav"
+    },
+    "bailian": {
+      "apiKey": "",
+      "baseUrl": "https://dashscope.aliyuncs.com",
+      "model": "qwen-audio-3.1-tts-flash",
+      "voice": "",
+      "format": "wav",
+      "sampleRate": 24000,
+      "instruction": ""
+    }
+  },
+  "ui": {
+    "theme": "light",
+    "paused": false
+  },
+  "local35b": {
+    "autoUnloadOnWindowClose": true
+  }
+}

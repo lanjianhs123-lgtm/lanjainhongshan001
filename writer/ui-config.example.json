@@ -1,0 +1,15 @@
+{
+  "temperature": 0.68,
+  "top_p": 0.92,
+  "top_k": 24,
+  "min_p": 0.06,
+  "repeat_penalty": 1.0,
+  "showThoughtInProgress": false,
+  "showTokensPerSecond": true,
+  "showMessageGenerationStats": true,
+  "renderUserContentAsMarkdown": false,
+  "pyIntepreterEnabled": false,
+  "pasteLongTextToFileLen": 0,
+  "keepStatsVisible": true,
+  "autoShowRawContent": false
+}
